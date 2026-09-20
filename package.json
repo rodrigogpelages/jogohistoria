@@ -1,0 +1,18 @@
+{
+  "name": "projeto-historia",
+  "version": "1.0.0",
+  "description": "Jogo educacional sobre Colonização da América Latina - Formas de Trabalho (Encomienda, Mita e Escravidão)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "phaser": "^4.2.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
+}
