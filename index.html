@@ -1,38 +1,1990 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Viajante do Tempo - Formas de Trabalho na Colonização</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #1a1a2e;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-    }
-    #game-container {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    canvas {
-      display: block;
-      max-width: 100%;
-      max-height: 100%;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Roteiro de Formatura 2026 – CEEFMTI Senador Dirceu Cardoso</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --border-subtle: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .fala-cerimonialista {
+            font-family: 'Lora', Georgia, serif;
+            font-size: 1.25rem;
+            line-height: 1.85;
+            text-align: justify;
+            color: #0f172a;
+        }
+
+        @media (max-width: 640px) {
+            .fala-cerimonialista {
+                font-size: 1.125rem;
+                line-height: 1.75;
+            }
+        }
+
+        .step-card {
+            transition: all 0.2s ease;
+        }
+
+        .step-card.completed {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            opacity: 0.62;
+        }
+
+        .step-card.completed .step-title {
+            text-decoration: line-through;
+            color: #64748b;
+        }
+
+        /* Ocultar concluídos no Modo Foco */
+        body.focus-mode .step-card.completed {
+            display: none !important;
+        }
+
+        /* Campos dinâmicos no texto */
+        .dyn-field {
+            font-weight: 700;
+            color: #0f172a;
+            transition: all 0.15s ease;
+        }
+
+        .dyn-field.empty {
+            background-color: #fef3c7;
+            color: #92400e;
+            padding: 1px 6px;
+            border-radius: 6px;
+            border: 1px dashed #f59e0b;
+            font-weight: 600;
+        }
+
+        body.edit-mode .fala-cerimonialista[contenteditable="true"] {
+            outline: 2px dashed #6366f1;
+            outline-offset: 4px;
+            background-color: #ffffff;
+        }
+
+        /* Estilo de aluno chamado */
+        .student-row {
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+            min-height: 52px;
+        }
+
+        .student-row.called {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+        }
+
+        .student-row.called .student-name {
+            color: #065f46;
+            font-weight: 600;
+        }
+
+        /* Estilo discreto para aluno presente na EJA */
+        .student-row.present-only {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        /* Custom checkbox grande para toque em tablet */
+        .step-checkbox {
+            width: 28px;
+            height: 28px;
+            accent-color: #059669;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Toast de confirmação */
+        #saveToast {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        /* Print A4 Clean */
+        @media print {
+            @page {
+                size: A4;
+                margin: 1cm;
+            }
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .tab-panel.hidden {
+                display: none !important;
+            }
+            .step-card {
+                opacity: 1 !important;
+                break-inside: avoid;
+                box-shadow: none !important;
+                margin-bottom: 10px !important;
+                padding: 10px 14px !important;
+            }
+            body.focus-mode .step-card.completed {
+                display: flex !important;
+            }
+            .fala-cerimonialista {
+                font-size: 11.5pt !important;
+                line-height: 1.45 !important;
+                padding: 8px 12px !important;
+            }
+            .student-list-container {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            .dyn-field.empty {
+                background: none !important;
+                border: none !important;
+                padding: 0 !important;
+                color: #000000 !important;
+            }
+        }
+    </style>
 </head>
-<body>
-  <div id="game-container"></div>
-  <script type="module" src="/src/main.ts"></script>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast de Confirmação -->
+    <div id="saveToast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 bg-emerald-700 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-semibold no-print">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span id="saveToastText">Alterações salvas com sucesso!</span>
+    </div>
+
+    <!-- Barra Superior Fixa (Otimizada para Tablet 10") -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col gap-3">
+            <!-- Linha 1: Identificação + Ações Rápidas -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 block">CEEFMTI Senador Dirceu Cardoso</span>
+                        <h1 class="text-lg md:text-xl font-bold text-slate-900 leading-tight">Roteiro de Formatura 2026</h1>
+                    </div>
+                    <!-- Indicador de Sincronização Firebase -->
+                    <div id="fbStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200" title="Status de sincronização em nuvem">
+                        <span id="fbStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="fbStatusLabel">Conectando...</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btnTestFirebase" onclick="testFirebaseConnection()" class="px-3 py-2 text-xs md:text-sm font-medium rounded-lg border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 active:bg-amber-200 flex items-center gap-1.5 transition" title="Testar leitura e gravação no Firebase">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span>Testar Firebase</span>
+                    </button>
+
+                    <button id="btnEditMode" onclick="toggleEditMode()" class="px-3 py-2 text-xs md:text-sm font-semibold rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 active:bg-indigo-200 flex items-center gap-1.5 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        <span id="btnEditLabel">Habilitar Edição</span>
+                    </button>
+
+                    <button id="btnFocusMode" onclick="toggleFocusMode()" class="px-3 py-2 text-xs md:text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100 flex items-center gap-1.5 transition">
+                        <span id="focusDot" class="w-2 h-2 rounded-full bg-slate-300"></span>
+                        Ocultar Concluídos
+                    </button>
+
+                    <button id="btnFullscreen" onclick="toggleFullscreen()" class="px-3 py-2 text-xs md:text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100 flex items-center gap-1.5 transition" title="Tela Cheia">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                        </svg>
+                        <span class="hidden sm:inline">Tela Cheia</span>
+                    </button>
+
+                    <button onclick="window.print()" class="px-3 py-2 text-xs md:text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100 flex items-center gap-1.5 transition" title="Imprimir">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        <span class="hidden sm:inline">Imprimir</span>
+                    </button>
+
+                    <button onclick="resetAllState()" class="px-3 py-2 text-xs md:text-sm font-medium rounded-lg border border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100 active:bg-rose-200 transition" title="Limpar marcações de chamada">
+                        Limpar Chamada
+                    </button>
+                </div>
+            </div>
+
+            <!-- Linha 2: Seletor de Cerimônia (Abas Grandes para Tablet) -->
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+                <button id="tabBtnTecnico" onclick="switchTab('tecnico')" class="py-2.5 px-3 rounded-lg text-sm md:text-base font-semibold transition flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm">
+                    <span>Cerimônia Técnico</span>
+                    <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 hidden sm:inline">GTU • MAM</span>
+                </button>
+                <button id="tabBtnRegular" onclick="switchTab('regular')" class="py-2.5 px-3 rounded-lg text-sm md:text-base font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
+                    <span>Regular e EJA</span>
+                    <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-600 hidden sm:inline">ENE • EJA</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Painel Retrátil de Edição Rápida (Padrinhos, Coordenadores, Oradores, Juramentistas) -->
+    <section id="editDrawer" class="hidden bg-indigo-50/80 border-b border-indigo-200 no-print">
+        <div class="max-w-5xl mx-auto px-4 py-5 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-200/80 pb-3">
+                <div>
+                    <h2 class="text-base md:text-lg font-bold text-indigo-950">Painel de Preenchimento Automático & Edição</h2>
+                    <p class="text-xs md:text-sm text-indigo-800">As alterações são salvas automaticamente localmente e na nuvem (Firebase).</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="resetCustomTexts()" class="px-3 py-2 text-xs font-semibold rounded-lg border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-100">
+                        Restaurar Textos Originais
+                    </button>
+                    <button type="button" onclick="saveAndExitEditMode()" class="px-4 py-2 text-xs md:text-sm font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800 shadow-sm flex items-center gap-1.5 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Salvar Alterações</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Campos da Cerimônia Técnico -->
+            <div id="editFieldsTecnico" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Técnico em Guia de Turismo (GTU)</h3>
+                        <span class="text-[11px] font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded">Padrinho = Coordenador</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Professor(a) Coordenador(a) e Padrinho/Madrinha – GTU</label>
+                        <input type="text" data-bind="padrinho_coord_gtu" oninput="updateField('padrinho_coord_gtu', this.value)" placeholder="Ex.: Prof.ª Ana Paula..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Orador(a) da Turma – GTU</label>
+                            <input type="text" data-bind="orador_gtu" oninput="updateField('orador_gtu', this.value)" placeholder="Nome do(a) orador(a)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Juramentista – GTU</label>
+                            <input type="text" data-bind="juramento_gtu" oninput="updateField('juramento_gtu', this.value)" placeholder="Laila Melo" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Técnico em Meio Ambiente (MAM)</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Professor(a) Padrinho/Madrinha – MAM</label>
+                        <input type="text" data-bind="padrinho_mam" oninput="updateField('padrinho_mam', this.value)" placeholder="Ex.: Prof. Marcos..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Professor(a) Coordenador(a) de Curso – MAM</label>
+                        <input type="text" data-bind="coord_mam" oninput="updateField('coord_mam', this.value)" placeholder="Ex.: Prof.ª Fernanda..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Orador(a) da Turma – MAM</label>
+                            <input type="text" data-bind="orador_mam" oninput="updateField('orador_mam', this.value)" placeholder="Nome do(a) orador(a)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Juramentista – MAM</label>
+                            <input type="text" data-bind="juramento_mam" oninput="updateField('juramento_mam', this.value)" placeholder="Nome do(a) representante" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Campos da Cerimônia Regular e EJA -->
+            <div id="editFieldsRegular" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">3ª Série ENE Matutino</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Professor(a) Padrinho/Madrinha</label>
+                        <input type="text" data-bind="padrinho_ene_mat" oninput="updateField('padrinho_ene_mat', this.value)" placeholder="Nome do(a) padrinho/madrinha" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Orador(a) da Turma</label>
+                        <input type="text" data-bind="orador_ene_mat" oninput="updateField('orador_ene_mat', this.value)" placeholder="Nome do(a) orador(a)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm space-y-3">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">3ª Série ENE Vespertino</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Professor(a) Padrinho/Madrinha</label>
+                        <input type="text" data-bind="padrinho_ene_vesp" oninput="updateField('padrinho_ene_vesp', this.value)" placeholder="Nome do(a) padrinho/madrinha" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Orador(a) da Turma</label>
+                        <input type="text" data-bind="orador_ene_vesp" oninput="updateField('orador_ene_vesp', this.value)" placeholder="Nome do(a) orador(a)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-indigo-100 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Turma EJA (Assistente Adm.)</h3>
+                        <span class="text-[11px] font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded">Sem Tutoria</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Professora Madrinha & PIPAT – EJA</label>
+                        <input type="text" data-bind="madrinha_pipat_eja" oninput="updateField('madrinha_pipat_eja', this.value)" placeholder="MÁRCIA DE ALMEIDA VENCIONECK" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Orador(a) da EJA</label>
+                        <input type="text" data-bind="orador_eja" oninput="updateField('orador_eja', this.value)" placeholder="Nome do(a) orador(a)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra Inferior do Painel de Edição com Botão Salvar em Destaque -->
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-indigo-200/80">
+                <button type="button" onclick="saveAndExitEditMode()" class="w-full sm:w-auto px-5 py-2.5 text-sm font-bold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800 shadow-sm flex items-center justify-center gap-2 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>Salvar e Fechar Edição</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Painel de Diagnóstico de Conexão / Mensagens -->
+    <div id="diagPanel" class="hidden max-w-5xl w-full mx-auto px-4 pt-3 no-print">
+        <div id="diagBox" class="rounded-xl border px-4 py-3 text-xs md:text-sm font-mono break-all flex items-start justify-between gap-3 bg-slate-900 text-slate-100 border-slate-700 shadow-sm">
+            <div id="diagText" class="whitespace-pre-wrap">Aguardando diagnóstico...</div>
+            <button type="button" onclick="closeDiagPanel()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-sans text-xs font-semibold shrink-0">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 md:py-8">
+
+        <!-- ========================================================= -->
+        <!-- ABA 1: CERIMÔNIA TÉCNICO                                  -->
+        <!-- ========================================================= -->
+        <section id="panelTecnico" class="tab-panel space-y-5">
+            <!-- Cabeçalho da Cerimônia -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm text-center">
+                <span class="inline-block text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Roteiro Oficial • 09/12/2026</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Cerimônia de Conclusão – Ensino Médio Técnico</h2>
+                <p class="text-sm md:text-base text-slate-600 mt-1">3ª Série – Técnico em Guia de Turismo &nbsp;|&nbsp; 3ª Série – Técnico em Meio Ambiente</p>
+                <div class="mt-3 inline-flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-1.5 text-xs md:text-sm text-slate-600">
+                    <strong>Público:</strong> Familiares, amigos, professores, autoridades e formandos
+                </div>
+            </div>
+
+            <!-- Passo 1 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="tec-1">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('tec-1', this.checked)" aria-label="Marcar etapa 1 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">1. Abertura e Boas-Vindas</h3>
+                        </div>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s1">
+                        <p>"Boa noite, senhoras e senhores!"</p>
+                        <p>"Sejam todos muito bem-vindos à cerimônia de conclusão de etapa dos estudantes finalistas da 3ª série dos cursos técnicos em Guia de Turismo e Meio Ambiente do CEEFMTI Senador Dirceu Cardoso. Hoje é uma noite de celebração, reconhecimento e emoção. Estamos reunidos para celebrar histórias de dedicação, superação, aprendizagem e conquistas."</p>
+                        <p>"Cada formando chega a este momento trazendo consigo uma trajetória única, marcada por desafios, descobertas, amizades e experiências que contribuíram para sua formação pessoal, acadêmica e profissional. Esta cerimônia representa não apenas o encerramento de uma etapa escolar, mas também a abertura de novos caminhos e possibilidades."</p>
+                        <p>"Que esta noite seja inesquecível para todos nós!"</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 2 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="tec-2">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('tec-2', this.checked)" aria-label="Marcar etapa 2 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">2. Composição da Mesa</h3>
+                        </div>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s2">
+                        <p>"Para dar início à nossa solenidade, convidamos para compor a mesa de honra o Trio Gestor do CEEFMTI Senador Dirceu Cardoso:</p>
+                        <ul class="list-disc pl-6 space-y-1">
+                            <li>Diretor: <strong>Adelmo Almeida Silva</strong>;</li>
+                            <li>Coordenador Pedagógico: <strong>Eduardo de Almeida Silva</strong>;</li>
+                            <li>Chefe Administrativo de Secretaria e Financeiro: <strong>Edmont Luís de Oliveira</strong>.</li>
+                        </ul>
+                        <p>"Convidamos também os Professores Coordenadores de Área do Ensino Integral, os Professores Coordenadores de Curso Técnico e a Professora Coordenadora de Inovação <strong>JULIANA POSSE CABRAL PORCARI</strong>."</p>
+                        <p>"Convidamos, ainda, nossa pedagoga e coordenadoras de turno para ocuparem seus lugares à mesa."</p>
+                        <p>"De maneira muito especial, convidamos os professores da instituição, profissionais fundamentais na formação acadêmica, humana e profissional dos nossos estudantes."</p>
+                        <p>"A todos os profissionais da educação, nosso reconhecimento pela dedicação e pelo compromisso com a formação de nossos jovens. Por isso pedimos uma salva de palmas!"</p>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ AGUARDAR A COMPOSIÇÃO DA MESA. ]</span>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 3 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="tec-3">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('tec-3', this.checked)" aria-label="Marcar etapa 3 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">3. Entrada dos Formandos</h3>
+                        </div>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s3a">
+                        <p>"Senhoras e senhores, chegamos a um dos momentos mais aguardados desta noite!"</p>
+                        <p>"Convidamos a todos a ficarem de pé para recebermos, com uma calorosa salva de palmas, os grandes protagonistas desta cerimônia: nossos formandos!"</p>
+                        <p>"Iniciaremos a entrada dos estudantes acompanhados de seus respectivos professores padrinhos: <span class="dyn-field" data-field="padrinho_coord_gtu" data-placeholder="Padrinho/Madrinha Guia de Turismo"></span> e <span class="dyn-field" data-field="padrinho_mam" data-placeholder="Padrinho/Madrinha Meio Ambiente"></span>."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ EXECUTAR MÚSICA DE ENTRADA. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s3b">
+                        <p>"Recebamos inicialmente os estudantes da 3ª série do Curso Técnico em Guia de Turismo e 3ª série do Curso Técnico em Meio Ambiente!"</p>
+                        <p>"Uma calorosa salva de palmas aos nossos formandos!"</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ AGUARDAR TODOS SE ACOMODAREM. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5" data-speech-id="tec-s3c">
+                        <p>"Muito obrigado. Podem se acomodar."</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 4 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="tec-4">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('tec-4', this.checked)" aria-label="Marcar etapa 4 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">4. Abertura Oficial e Hino Nacional</h3>
+                        </div>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5" data-speech-id="tec-s4a">
+                        <p>"Dando continuidade à nossa solenidade, convidamos todos os presentes a permanecerem de pé para a execução do Hino Nacional Brasileiro."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ EXECUÇÃO DO HINO NACIONAL. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s4b">
+                        <p>"Muito obrigado. Podem se acomodar."</p>
+                        <p>"Convidamos agora o Diretor do CEEFMTI Senador Dirceu Cardoso, <strong>Adelmo Almeida Silva</strong>, para realizar a abertura oficial desta cerimônia e dirigir sua mensagem aos nossos formandos e familiares."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO DO DIRETOR. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5" data-speech-id="tec-s4c">
+                        <p>"Agradecemos ao diretor pelas palavras e pela mensagem dirigida aos nossos estudantes."</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 5 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="tec-5">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('tec-5', this.checked)" aria-label="Marcar etapa 5 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">5. Discursos dos Oradores das Turmas</h3>
+                        </div>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s5a">
+                        <p>"Toda trajetória é construída por experiências, desafios, aprendizados e pessoas que deixam marcas. E ninguém melhor do que os próprios estudantes para expressar os sentimentos e as memórias dessa caminhada."</p>
+                        <p>"Convidamos o(a) orador(a) da 3ª série do Curso Técnico em Guia de Turismo, <span class="dyn-field" data-field="orador_gtu" data-placeholder="Nome do(a) Orador(a) GTU"></span>, para fazer uso da palavra."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO – <span class="dyn-field" data-field="orador_gtu" data-placeholder="ORADOR(A) GUIA DE TURISMO"></span>. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s5b">
+                        <p>"Agradecemos pelas palavras e pela representação da turma."</p>
+                        <p>"Na sequência, convidamos o(a) orador(a) da 3ª série do Curso Técnico em Meio Ambiente, <span class="dyn-field" data-field="orador_mam" data-placeholder="Nome do(a) Orador(a) MAM"></span>."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO – <span class="dyn-field" data-field="orador_mam" data-placeholder="ORADOR(A) MEIO AMBIENTE"></span>. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5" data-speech-id="tec-s5c">
+                        <p>"Agradecemos a todos os oradores por traduzirem, em palavras, um pouco da história e dos sentimentos de suas turmas."</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 6 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="tec-6">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('tec-6', this.checked)" aria-label="Marcar etapa 6 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">6. Discursos dos Professores Padrinhos (e Coordenação GTU)</h3>
+                        </div>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s6a">
+                        <p>"Os professores são parte essencial de cada conquista. São aqueles que orientam, incentivam, compartilham conhecimentos e acreditam no potencial dos estudantes."</p>
+                        <p>"Convidamos para fazer uso da palavra o(a) Professor(a) Coordenador(a) de Curso e Padrinho(a) da turma de Técnico em Guia de Turismo, <span class="dyn-field" data-field="padrinho_coord_gtu" data-placeholder="Nome do(a) Coordenador(a) e Padrinho/Madrinha GTU"></span>."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO ÚNICO (PADRINHO + COORDENAÇÃO) – <span class="dyn-field" data-field="padrinho_coord_gtu" data-placeholder="COORDENADOR(A) E PADRINHO(A) GTU"></span>. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s6b">
+                        <p>"Agradecemos pelas palavras, pela coordenação do curso e pelo carinho dedicado à turma."</p>
+                        <p>"Convidamos agora o(a) Professor(a) Padrinho(a) da turma de Técnico em Meio Ambiente, <span class="dyn-field" data-field="padrinho_mam" data-placeholder="Nome do(a) Padrinho/Madrinha MAM"></span>."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO – <span class="dyn-field" data-field="padrinho_mam" data-placeholder="PADRINHO(A) MEIO AMBIENTE"></span>. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5" data-speech-id="tec-s6c">
+                        <p>"Agradecemos aos professores pela dedicação e por fazerem parte dessa história."</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 7 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="tec-7">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('tec-7', this.checked)" aria-label="Marcar etapa 7 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">7. Momento do Juramento dos Formandos</h3>
+                        </div>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s7a">
+                        <p>"Senhoras e senhores,</p>
+                        <p>Chegamos a um momento de grande significado nesta solenidade: o juramento dos formandos.</p>
+                        <p>O juramento representa o compromisso que cada estudante assume consigo mesmo, com sua profissão, com a sociedade e com os princípios éticos que devem orientar sua atuação no mundo.</p>
+                        <p>Convidamos os representantes das turmas, <span class="dyn-field" data-field="juramento_gtu" data-placeholder="Laila Melo"></span> e <span class="dyn-field" data-field="juramento_mam" data-placeholder="Representante Meio Ambiente"></span>, para se posicionarem à frente dos demais formandos e conduzirem o juramento."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ OS REPRESENTANTES SE POSICIONAM. OS FORMANDOS FICAM DE PÉ, LEVANTAM A MÃO DIREITA E REPETEM O JURAMENTO, CONFORME ORIENTAÇÃO DO MESTRE DE CERIMÔNIAS. ]</span>
+                    </div>
+
+                    <!-- Subbloco 7.1 -->
+                    <div class="mt-4 border border-slate-200 rounded-xl p-4 bg-white">
+                        <h4 class="text-base font-bold text-slate-800 mb-2">7.1. Juramento – Técnico em Guia de Turismo (<span class="dyn-field" data-field="juramento_gtu" data-placeholder="Laila Melo"></span>)</h4>
+                        <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-700 rounded-r-xl p-4 mb-3" data-speech-id="tec-s7b">
+                            <p>"Neste primeiro momento, convidamos todos os formandos do Curso Técnico em Guia de Turismo a ficarem de pé e levantarem a mão direita para a realização do juramento.</p><p>Convidamos a representante da turma de Técnico em Guia de Turismo, <span class="dyn-field" data-field="juramento_gtu" data-placeholder="LAILA MELLO ARAUJO MAINARDI MOTTA"></span>, para conduzir o juramento."</p>
+                        </div>
+                        <blockquote class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm md:text-base text-slate-800 leading-relaxed space-y-2 font-medium">
+                            <p>"PROMETO EXERCER MINHA FORMAÇÃO NA ÁREA DE GUIA DE TURISMO COM RESPONSABILIDADE, ÉTICA, RESPEITO E COMPROMISSO COM A SOCIEDADE.</p>
+                            <p>COMPROMETO-ME A VALORIZAR A DIVERSIDADE CULTURAL, HISTÓRICA E NATURAL DOS DESTINOS TURÍSTICOS, RESPEITANDO AS COMUNIDADES, SUAS TRADIÇÕES E SEUS PATRIMÔNIOS.</p>
+                            <p>PROMETO ACOLHER E ORIENTAR OS VISITANTES COM PROFISSIONALISMO, RESPONSABILIDADE E DEDICAÇÃO, CONTRIBUINDO PARA UM TURISMO SUSTENTÁVEL, INCLUSIVO E CONSCIENTE.</p>
+                            <p>COMPROMETO-ME A PROMOVER O RESPEITO AO MEIO AMBIENTE, À CULTURA E À DIGNIDADE HUMANA, RECONHECENDO NO TURISMO UMA OPORTUNIDADE DE DESENVOLVIMENTO, INTEGRAÇÃO E TRANSFORMAÇÃO SOCIAL.</p>
+                            <p class="font-bold text-slate-950">ASSIM PROMETO!"</p>
+                        </blockquote>
+                        <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-700 rounded-r-xl p-4 mt-3" data-speech-id="tec-s7c">
+                            <p>"Agradecemos à representante e parabenizamos todos os formandos de Guia de Turismo pelo compromisso assumido. Podem se sentar."</p>
+                        </div>
+                    </div>
+
+                    <!-- Subbloco 7.2 -->
+                    <div class="mt-4 border border-slate-200 rounded-xl p-4 bg-white">
+                        <h4 class="text-base font-bold text-slate-800 mb-2">7.2. Juramento – Técnico em Meio Ambiente (<span class="dyn-field" data-field="juramento_mam" data-placeholder="Representante MAM"></span>)</h4>
+                        <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-700 rounded-r-xl p-4 mb-3" data-speech-id="tec-s7d">
+                            <p>"Dando continuidade a este momento, convidamos agora os formandos do Curso Técnico em Meio Ambiente a ficarem de pé e levantarem a mão direita para a realização do juramento.</p><p>Convidamos a representante da turma de Técnico em Meio Ambiente, <span class="dyn-field" data-field="juramento_mam" data-placeholder="KEZIA BATISTA SILVA"></span>, para conduzir o juramento."</p>
+                        </div>
+                        <blockquote class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm md:text-base text-slate-800 leading-relaxed space-y-2 font-medium">
+                            <p>"PROMETO EXERCER MINHA FORMAÇÃO NA ÁREA DE MEIO AMBIENTE COM ÉTICA, RESPONSABILIDADE E COMPROMISSO COM A PRESERVAÇÃO DA VIDA.</p>
+                            <p>COMPROMETO-ME A RESPEITAR E PROTEGER OS RECURSOS NATURAIS, RECONHECENDO A IMPORTANTE FUNÇÃO DA BIODIVERSIDADE E DO EQUILÍBRIO DOS ECOSSISTEMAS.</p>
+                            <p>PROMETO ATUAR DE MANEIRA CONSCIENTE E RESPONSÁVEL, CONTRIBUINDO PARA A SUSTENTABILIDADE, A EDUCAÇÃO AMBIENTAL E A CONSTRUÇÃO DE UMA SOCIEDADE MAIS JUSTA E AMBIENTALMENTE EQUILIBRADA.</p>
+                            <p>COMPROMETO-ME A UTILIZAR OS CONHECIMENTOS ADQUIRIDOS EM BENEFÍCIO DA COLETIVIDADE, DEFENDENDO O DIREITO DAS PRESENTES E FUTURAS GERAÇÕES A UM AMBIENTE SAUDÁVEL.</p>
+                            <p class="font-bold text-slate-950">ASSIM PROMETO!"</p>
+                        </blockquote>
+                        <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                            <span>[ AGUARDAR A REPETIÇÃO DOS FORMANDOS. ]</span>
+                        </div>
+                        <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-700 rounded-r-xl p-4" data-speech-id="tec-s7e">
+                            <p>"Agradecemos à representante e parabenizamos todos os formandos de Meio Ambiente pelo compromisso assumido. Podem se sentar."</p>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 8: Entrega das Declarações + Chamada Nominal Técnico -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="tec-8">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('tec-8', this.checked)" aria-label="Marcar etapa 8 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar + Chamada Nominal</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">8. Entrega das Declarações de Conclusão</h3>
+                        </div>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s8a">
+                        <p>"Senhoras e senhores,</p>
+                        <p>Chegamos a um dos momentos mais simbólicos desta solenidade: a entrega das declarações de conclusão de etapa.</p>
+                        <p>Este documento representa o encerramento de uma importante fase da vida escolar e simboliza o resultado de anos de dedicação, aprendizagem, desafios e conquistas."</p>
+                    </div>
+
+                    <!-- 1ª Chamada – Técnico em Guia de Turismo -->
+                    <div class="mt-4 space-y-3">
+                        <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-emerald-700 rounded-r-xl p-4 md:p-5" data-speech-id="tec-s8-chamada1">
+                            <p class="font-sans text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1.5">1ª Chamada – Técnico em Guia de Turismo</p>
+                            <p>"Convidamos a professora de Projeto de Vida, <strong>MARIA JOSÉ PAIVA SANTOS PEREIRA</strong>, o professor padrinho <span class="dyn-field" data-field="padrinho_coord_gtu" data-placeholder="CLAUDIO JOSÉ MACEDO FURTADO"></span> e o Diretor <strong>ADELMO ALMEIDA SILVA</strong> para participarem da entrega das declarações de conclusão aos estudantes do Curso Técnico em Guia de Turismo."</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                            <span>[ AGUARDAR O POSICIONAMENTO DOS RESPONSÁVEIS PELA ENTREGA E INICIAR A CHAMADA NOMINAL – GUIA DE TURISMO. ]</span>
+                        </div>
+                        <div id="roster-container-tec-1"></div>
+                    </div>
+
+                    <!-- 2ª Chamada – Técnico em Meio Ambiente -->
+                    <div class="mt-6 space-y-3">
+                        <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-emerald-700 rounded-r-xl p-4 md:p-5" data-speech-id="tec-s8-chamada2">
+                            <p class="font-sans text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1.5">2ª Chamada – Técnico em Meio Ambiente</p>
+                            <p>"Dando continuidade à cerimônia, convidamos o professor padrinho <span class="dyn-field" data-field="padrinho_mam" data-placeholder="RENAN CARRARI DOS SANTOS"></span> para se juntar à professora de Projeto de Vida e ao Diretor, que permanecerão à frente, para a entrega das declarações de conclusão aos estudantes do Curso Técnico em Meio Ambiente."</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                            <span>[ INICIAR A CHAMADA NOMINAL – MEIO AMBIENTE. ]</span>
+                        </div>
+                        <div id="roster-container-tec-2"></div>
+                    </div>
+
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 mt-4" data-speech-id="tec-s8b">
+                        <p>"Parabenizamos todos os estudantes por esta importante conquista!"</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 9 (Apenas Coordenador de Meio Ambiente, pois o de GTU já discursou como Padrinho e Coordenador) -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="tec-9">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('tec-9', this.checked)" aria-label="Marcar etapa 9 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">9. Discurso da Coordenação do Curso Técnico em Meio Ambiente</h3>
+                        </div>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s9b">
+                        <p>"Os professores coordenadores são parte essencial de cada conquista, orientando, incentivando e compartilhando conhecimentos ao longo de toda a formação técnica."</p>
+                        <p>"Convidamos para fazer uso da palavra o(a) Professor(a) Coordenador(a) de Curso da turma de Técnico em Meio Ambiente, <span class="dyn-field" data-field="coord_mam" data-placeholder="Nome do(a) Coordenador(a) MAM"></span>."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO – <span class="dyn-field" data-field="coord_mam" data-placeholder="COORDENADOR(A) MEIO AMBIENTE"></span>. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5" data-speech-id="tec-s9c">
+                        <p>"Agradecemos pela dedicação e por fazer parte dessa história."</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 10 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="tec-10">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('tec-10', this.checked)" aria-label="Marcar etapa 10 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">10. Encerramento da Solenidade</h3>
+                        </div>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="tec-s10">
+                        <p>"Senhoras e senhores,</p>
+                        <p>Estamos chegando ao final desta noite tão especial. Hoje celebramos muito mais do que uma conclusão escolar. Celebramos histórias de superação, sonhos que ganharam novos caminhos e pessoas que compreenderam que a educação é uma ferramenta capaz de transformar vidas. Aos estudantes de Guia de Turismo, desejamos que levem consigo a capacidade de descobrir novos caminhos, valorizar culturas e aproximar pessoas. Aos estudantes de Meio Ambiente, desejamos que sejam profissionais comprometidos com a preservação da vida, a sustentabilidade e o cuidado com o planeta."</p>
+                        <p>"Às famílias, agradecemos pela confiança e parceria. Aos professores e servidores, nosso reconhecimento pelo trabalho e pela dedicação. Informamos que os históricos escolares serão disponibilizados pela Secretaria Escolar no início do ano letivo de 2027. A declaração de conclusão entregue nesta solenidade possui validade até a emissão do respectivo histórico escolar."</p>
+                        <p>"Em nome do CEEFMTI Senador Dirceu Cardoso, agradecemos a presença de todos e a participação nesta cerimônia. Aos nossos formandos, deixamos uma última mensagem: que vocês nunca percam a capacidade de sonhar, aprender, transformar e recomeçar."</p>
+                        <p>"Parabéns, formandos!</p>
+                        <p>Que esta conquista seja apenas o começo de muitas outras realizações.</p>
+                        <p>Declaramos encerrada a presente solenidade.</p>
+                        <p>Muito obrigado e uma excelente noite a todos!"</p>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ABA 2: CERIMÔNIA REGULAR E EJA                            -->
+        <!-- ========================================================= -->
+        <section id="panelRegular" class="tab-panel hidden space-y-5">
+            <!-- Cabeçalho da Cerimônia -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm text-center">
+                <span class="inline-block text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Roteiro Oficial • 2026</span>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Cerimônia – 3ª Série Ensino Médio e EJA</h2>
+                <p class="text-sm md:text-base text-slate-600 mt-1">3ª Série ENE Matutino &nbsp;|&nbsp; 3ª Série ENE Vespertino &nbsp;|&nbsp; EJA Assistente Administrativo (Sem Tutoria)</p>
+                <div class="mt-3 inline-flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-1.5 text-xs md:text-sm text-slate-600">
+                    <strong>Público:</strong> Familiares, amigos, professores, autoridades e formandos
+                </div>
+            </div>
+
+            <!-- Passo 1 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="reg-1">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('reg-1', this.checked)" aria-label="Marcar etapa 1 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">1. Abertura e Boas-Vindas</h3>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md">⏱ 3 min</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s1">
+                        <p>"Boa noite, senhoras e senhores!"</p>
+                        <p>"Sejam todos muito bem-vindos à cerimônia de conclusão de etapa dos estudantes finalistas da 3ª série do Ensino Médio e da Educação de Jovens e Adultos – EJA do CEEFMTI Senador Dirceu Cardoso."</p>
+                        <p>"É com muita alegria e emoção que recebemos familiares, amigos, professores, servidores, autoridades e, especialmente, nossos estudantes, protagonistas desta noite tão significativa."</p>
+                        <p>"Hoje celebramos muito mais do que o encerramento de uma etapa escolar. Celebramos histórias de superação, sonhos que resistiram às dificuldades, amizades construídas, conhecimentos adquiridos e a conquista de mais um importante capítulo na vida de cada formando."</p>
+                        <p>"Cada estudante que chega até aqui traz consigo uma trajetória única. Alguns percorreram esse caminho com a juventude e os desafios próprios dessa fase; outros conciliaram estudos, trabalho, família e tantas outras responsabilidades. Todos, entretanto, compartilham uma conquista: a de não desistir."</p>
+                        <p>"Que esta noite seja marcada pela emoção, pelo reconhecimento e pela certeza de que novos caminhos estão apenas começando."</p>
+                        <p>"Sejam todos muito bem-vindos!"</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 2 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="reg-2">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('reg-2', this.checked)" aria-label="Marcar etapa 2 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">2. Composição da Mesa</h3>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md">⏱ 5 min</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s2a">
+                        <p>"Para dar início à nossa solenidade, convidamos para compor a mesa de honra o Trio Gestor do CEEFMTI Senador Dirceu Cardoso:</p>
+                        <ul class="list-disc pl-6 space-y-1">
+                            <li>O Diretor, <strong>Adelmo Almeida Silva</strong>;</li>
+                            <li>O Coordenador Pedagógico, <strong>Eduardo de Almeida Silva</strong>;</li>
+                            <li>O Chefe Administrativo de Secretaria e Financeiro, <strong>Edmont Luís de Oliveira</strong>.</li>
+                        </ul>
+                        <p>"Convidamos também os Professores Coordenadores de Área do Ensino Integral, os Professores Coordenadores de Área do Ensino Vespertino e a Professora Coordenadora de Inovação <strong>JULIANA POSSE CABRAL PORCARI</strong>."</p>
+                        <p>"Convidamos, ainda, nossos pedagogos e coordenadoras de turno para ocuparem seus lugares à mesa."</p>
+                        <p>"Neste momento, fazemos um convite muito especial aos professores da nossa instituição, profissionais que desempenham papel fundamental na formação acadêmica, humana e integral de nossos estudantes. Pedimos uma salva de palmas."</p>
+                        <p>"A cada professor, nosso reconhecimento pelo compromisso, pela dedicação e por fazer parte da história que hoje celebramos."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ AGUARDAR O POSICIONAMENTO DE TODOS. VERIFICAR SE A MESA ESTÁ ORGANIZADA ANTES DE PROSSEGUIR. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5" data-speech-id="reg-s2b">
+                        <p>"Agradecemos a presença de todos que compõem esta mesa e que representam, nesta noite, o compromisso coletivo com a educação."</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 3 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="reg-3">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('reg-3', this.checked)" aria-label="Marcar etapa 3 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">3. Entrada dos Formandos</h3>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md">⏱ 5 min</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s3a">
+                        <p>"Senhoras e senhores, chegamos a um dos momentos mais aguardados desta noite!"</p>
+                        <p>"Convidamos a todos a se colocarem de pé para recebermos, com uma calorosa salva de palmas, os grandes protagonistas desta cerimônia: nossos estudantes finalistas!"</p>
+                        <p>"Eles entram acompanhados de seus respectivos professores padrinhos (<span class="dyn-field" data-field="padrinho_ene_mat" data-placeholder="Padrinho/Madrinha ENE Matutino"></span>, <span class="dyn-field" data-field="padrinho_ene_vesp" data-placeholder="Padrinho/Madrinha ENE Vespertino"></span> e <span class="dyn-field" data-field="madrinha_pipat_eja" data-placeholder="MÁRCIA DE ALMEIDA VENCIONECK"></span>), que tiveram a honra de compartilhar parte dessa caminhada."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ INICIAR A MÚSICA DE ENTRADA. AGUARDAR A ENTRADA E O POSICIONAMENTO DE TODOS OS FORMANDOS. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5" data-speech-id="reg-s3b">
+                        <p>"Recebamos nossos formandos!"</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ APÓS TODOS ESTAREM POSICIONADOS. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s3c">
+                        <p>"Muito obrigado! Podem se acomodar."</p>
+                        <p>"Aos nossos estudantes, desejamos que aproveitem cada instante desta noite, pois ela representa o reconhecimento de uma caminhada construída com esforço, dedicação e perseverança."</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 4 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="reg-4">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('reg-4', this.checked)" aria-label="Marcar etapa 4 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">4. Abertura Oficial e Execução do Hino Nacional</h3>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md">⏱ 5 min</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5" data-speech-id="reg-s4a">
+                        <p>"Dando continuidade à nossa solenidade, convidamos todos os presentes a permanecerem de pé para a execução do Hino Nacional Brasileiro."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ EXECUÇÃO DO HINO NACIONAL. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s4b">
+                        <p>"Muito obrigado. Podem se acomodar."</p>
+                        <p>"Neste momento, convidamos o Diretor do CEEFMTI Senador Dirceu Cardoso, <strong>Adelmo Almeida Silva</strong>, para realizar a abertura oficial desta cerimônia e dirigir sua mensagem aos nossos formandos e familiares."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO DO DIRETOR. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5" data-speech-id="reg-s4c">
+                        <p>"Agradecemos ao diretor pelas palavras e pela mensagem dirigida a todos os presentes."</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 5 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="reg-5">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('reg-5', this.checked)" aria-label="Marcar etapa 5 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">5. Discursos dos Oradores das Turmas</h3>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md">⏱ 15 min</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s5a">
+                        <p>"Toda trajetória é feita de lembranças, desafios, aprendizados e pessoas que deixam marcas. E ninguém melhor do que os próprios estudantes para traduzir os sentimentos e as experiências vividas ao longo dessa caminhada."</p>
+                        <p>"Chegou o momento de ouvir aqueles que representam a voz de suas turmas."</p>
+                        <p>"Convidamos o(a) orador(a) da 3ª série do Ensino Médio – ENE Matutino, <span class="dyn-field" data-field="orador_ene_mat" data-placeholder="Nome do(a) Orador(a) ENE Matutino"></span>, para fazer uso da palavra."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO – <span class="dyn-field" data-field="orador_ene_mat" data-placeholder="ORADOR(A) ENE MATUTINO"></span>. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s5b">
+                        <p>"Agradecemos pelas palavras e pela representação da turma."</p>
+                        <p>"Na sequência, convidamos o(a) orador(a) da 3ª série do Ensino Médio – ENE Vespertino, <span class="dyn-field" data-field="orador_ene_vesp" data-placeholder="Nome do(a) Orador(a) ENE Vespertino"></span>."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO – <span class="dyn-field" data-field="orador_ene_vesp" data-placeholder="ORADOR(A) ENE VESPERTINO"></span>. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s5c">
+                        <p>"Muito obrigado por compartilhar conosco esse momento."</p>
+                        <p>"Convidamos agora o(a) orador(a) da Educação de Jovens e Adultos – EJA, <span class="dyn-field" data-field="orador_eja" data-placeholder="Nome do(a) Orador(a) EJA"></span>."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO – <span class="dyn-field" data-field="orador_eja" data-placeholder="ORADOR(A) EJA"></span>. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5" data-speech-id="reg-s5d">
+                        <p>"Agradecemos pela mensagem. Que as palavras aqui compartilhadas permaneçam como lembrança desta conquista e da história construída por cada turma."</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 6 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="reg-6">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('reg-6', this.checked)" aria-label="Marcar etapa 6 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">6. Homenagens e Discursos dos Professores Padrinhos</h3>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md">⏱ 15 min</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s6a">
+                        <p>"Se os estudantes são os protagonistas desta conquista, os professores são parte fundamental da caminhada que os trouxe até aqui. Ser professor é acreditar em possibilidades, incentivar sonhos, orientar escolhas e reconhecer o potencial de cada estudante, mesmo diante dos desafios."</p>
+                        <p>"Os professores padrinhos representam esse vínculo especial construído ao longo da trajetória escolar."</p>
+                        <p>"Convidamos para fazer uso da palavra o(a) Professor(a) Padrinho(a) da turma da 3ª série ENE Matutino, <span class="dyn-field" data-field="padrinho_ene_mat" data-placeholder="Nome do(a) Padrinho/Madrinha ENE Matutino"></span>."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO – <span class="dyn-field" data-field="padrinho_ene_mat" data-placeholder="PADRINHO(A) ENE MATUTINO"></span>. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s6b">
+                        <p>"Agradecemos pelas palavras e pelo carinho dedicado à turma."</p>
+                        <p>"Convidamos agora o(a) Professor(a) Padrinho(a) da turma da 3ª série ENE Vespertino, <span class="dyn-field" data-field="padrinho_ene_vesp" data-placeholder="Nome do(a) Padrinho/Madrinha ENE Vespertino"></span>."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO – <span class="dyn-field" data-field="padrinho_ene_vesp" data-placeholder="PADRINHO(A) ENE VESPERTINO"></span>. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s6c">
+                        <p>"Muito obrigado pela mensagem e pela homenagem."</p>
+                        <p>"Na sequência, convidamos a Professora Madrinha da turma da EJA, <span class="dyn-field" data-field="madrinha_pipat_eja" data-placeholder="MÁRCIA DE ALMEIDA VENCIONECK"></span>, para dirigir suas palavras aos estudantes."</p>
+                    </div>
+                    <div class="my-3 flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                        <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                        <span>[ DISCURSO – <span class="dyn-field" data-field="madrinha_pipat_eja" data-placeholder="MÁRCIA DE ALMEIDA VENCIONECK"></span>. ]</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5" data-speech-id="reg-s6d">
+                        <p>"Agradecemos a todos os professores padrinhos pela dedicação, pelo compromisso e pelas palavras que certamente ficarão guardadas na memória dos nossos formandos."</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 7: Entrega Ensino Médio Regular -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="reg-7">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('reg-7', this.checked)" aria-label="Marcar etapa 7 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar + Chamada Nominal</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">7. Entrega das Declarações – Ensino Médio</h3>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md">⏱ 35 min</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s7a">
+                        <p>"Senhoras e senhores, chegamos a um dos momentos mais simbólicos desta solenidade: a entrega das declarações de conclusão de etapa."</p>
+                        <p>"Este documento representa oficialmente o encerramento de uma importante fase da vida escolar de nossos estudantes. Mais do que um registro, simboliza o resultado de anos de dedicação, aprendizagem, desafios e conquistas."</p>
+                    </div>
+
+                    <!-- 1ª Chamada – 3ª Série Energias Integral -->
+                    <div class="mt-4 space-y-3">
+                        <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-emerald-700 rounded-r-xl p-4 md:p-5" data-speech-id="reg-s7-chamada1">
+                            <p class="font-sans text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1.5">1ª Chamada – 3ª Série Energias Integral</p>
+                            <p>"Para este momento, convidamos a professora de Projeto de Vida, <strong>MARIA JOSÉ PAIVA SANTOS PEREIRA</strong>, o professor padrinho <span class="dyn-field" data-field="padrinho_ene_mat" data-placeholder="ALCINEILY PAULO MONTEIRO"></span> e o Diretor <strong>ADELMO ALMEIDA DA SILVA</strong> para participarem da entrega das declarações de conclusão aos estudantes da 3ª Série Energias – Integral."</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                            <span>[ AGUARDAR O POSICIONAMENTO DOS RESPONSÁVEIS PELA ENTREGA E INICIAR A CHAMADA NOMINAL – 3ª SÉRIE ENERGIAS INTEGRAL. ]</span>
+                        </div>
+                        <div id="roster-container-reg-1"></div>
+                    </div>
+
+                    <!-- 2ª Chamada – 3ª Série Energias Vespertino -->
+                    <div class="mt-6 space-y-3">
+                        <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-emerald-700 rounded-r-xl p-4 md:p-5" data-speech-id="reg-s7-chamada2">
+                            <p class="font-sans text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1.5">2ª Chamada – 3ª Série Energias Vespertino</p>
+                            <p>"Dando continuidade à cerimônia, convidamos a professora de Projeto de Vida, <strong>MYLENA DA SILVA PORTO OLIVEIRA</strong>, e a professora madrinha <span class="dyn-field" data-field="padrinho_ene_vesp" data-placeholder="RITA DE CÁSSIA CAMPOS MARTINS DOS SANTOS"></span> para se juntarem à equipe diretiva e participarem da entrega das declarações de conclusão aos estudantes da 3ª Série Energias – Vespertino."</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-2 text-sm font-medium">
+                            <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2 py-0.5 rounded uppercase">Ação</span>
+                            <span>[ INICIAR A CHAMADA NOMINAL – 3ª SÉRIE ENERGIAS VESPERTINO. ]</span>
+                        </div>
+                        <div id="roster-container-reg-2"></div>
+                    </div>
+
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 mt-4" data-speech-id="reg-s7c">
+                        <p>"Parabenizamos todos os estudantes da 3ª série do Ensino Médio por esta importante conquista!"</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 8: Entrega EJA (Sem tutoria; Madrinha e PIPAT = Márcia de Almeida Vencioneck) -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="reg-8">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('reg-8', this.checked)" aria-label="Marcar etapa 8 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar + Presença / Chamada</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">8. Entrega das Declarações – EJA (Assistente Administrativo)</h3>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md">⏱ 5 min</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 mb-4" data-speech-id="reg-s8a">
+                        <p>"Convidamos a professora responsável pelo PIPAT e madrinha da turma, <span class="dyn-field" data-field="madrinha_pipat_eja" data-placeholder="MÁRCIA DE ALMEIDA VENCIONECK"></span>, e o Diretor da instituição, para realizarem a entrega das declarações."</p>
+                    </div>
+
+                    <!-- Painel de Chamada Nominal da EJA (com indicador discreto de Presente) -->
+                    <div class="space-y-5" id="roster-container-eja"></div>
+
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 mt-4" data-speech-id="reg-s8b">
+                        <p>"Parabenizamos nossos estudantes por mais esta conquista e desejamos que os conhecimentos e as experiências adquiridas contribuam para suas próximas etapas."</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Passo 9 -->
+            <article class="step-card bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm flex gap-4" data-step="reg-9">
+                <div class="pt-1 no-print">
+                    <input type="checkbox" class="step-checkbox" onchange="toggleStep('reg-9', this.checked)" aria-label="Marcar etapa 9 como concluída">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-md uppercase tracking-wide">Falar ao Microfone</span>
+                            <h3 class="step-title text-lg md:text-xl font-bold text-slate-900">9. Encerramento da Solenidade</h3>
+                        </div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md">⏱ 5 min</span>
+                    </div>
+                    <div class="fala-cerimonialista editable-speech bg-slate-50/60 border-l-4 border-slate-800 rounded-r-xl p-4 md:p-5 space-y-4" data-speech-id="reg-s9">
+                        <p>"Senhoras e senhores,</p>
+                        <p>Estamos chegando ao final desta noite tão especial.</p>
+                        <p>Hoje celebramos conquistas individuais e coletivas. Celebramos estudantes que enfrentaram desafios, professores que ensinaram e aprenderam, famílias que apoiaram e profissionais que trabalharam diariamente para que este momento fosse possível.</p>
+                        <p>Aos familiares, nosso agradecimento pela confiança e parceria com a escola.</p>
+                        <p>Aos professores e servidores, nosso reconhecimento pelo trabalho e pela dedicação.</p>
+                        <p>Aos nossos formandos, deixamos uma mensagem: não permitam que as dificuldades determinem até onde vocês podem chegar. Levem consigo os aprendizados desta escola, valorizem suas histórias e continuem acreditando na capacidade de transformar seus próprios caminhos.</p>
+                        <p>Informamos que os históricos escolares serão disponibilizados pela Secretaria Escolar no início do ano letivo de 2027. A declaração de conclusão entregue nesta solenidade possui validade até a emissão do respectivo histórico escolar.</p>
+                        <p>Em nome do CEEFMTI Senador Dirceu Cardoso, agradecemos a presença de todos e a participação nesta cerimônia.</p>
+                        <p>Parabéns, formandos!</p>
+                        <p>Que esta conquista seja apenas o começo de muitas outras realizações.</p>
+                        <p>Desejamos a todos uma excelente noite!</p>
+                        <p><strong>DECLARAMOS ENCERRADA A PRESENTE SOLENIDADE.</strong></p>
+                        <p>Muito obrigado e boa noite!"</p>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- Rodapé discreto -->
+        <footer class="mt-10 pb-6 text-center text-xs text-slate-400 no-print">
+            <p>#roteirodeformatura #cerimonial #formatura2026 #ceefmtisenadordirceucardoso</p>
+        </footer>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, doc, setDoc, onSnapshot, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // =============================================================
+        // CONFIGURAÇÃO FIREBASE (pda-portal-2026)
+        // =============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyB8U1KBFKyhQASW-UzVJ_1Au6M5RkK0L1M",
+            authDomain: "pda-portal-2026.firebaseapp.com",
+            databaseURL: "https://pda-portal-2026-default-rtdb.firebaseio.com",
+            projectId: "pda-portal-2026",
+            storageBucket: "pda-portal-2026.firebasestorage.app",
+            messagingSenderId: "495100585982",
+            appId: "1:495100585982:web:1ef4d001dbe5e168b602af",
+            measurementId: "G-BT29EHKG01"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        const db = getFirestore(fbApp);
+        // Usa a coleção pública de configurações já liberada nas regras (read, write: if true)
+        const ROTEIRO_DOC_REF = doc(db, "configuracoes_cooperativismo", "roteiro_formatura_2026");
+
+        let isApplyingRemote = false;
+        let cloudSyncTimer = null;
+
+        function setFbBadge(status, text) {
+            const dot = document.getElementById('fbStatusDot');
+            const label = document.getElementById('fbStatusLabel');
+            if (!dot || !label) return;
+
+            label.textContent = text;
+            dot.className = 'w-2 h-2 rounded-full ' + (
+                status === 'ok' ? 'bg-emerald-500' :
+                status === 'saving' ? 'bg-sky-500 animate-pulse' :
+                status === 'error' ? 'bg-rose-500' : 'bg-amber-400'
+            );
+        }
+
+        // =============================================================
+        // DADOS COMPLETOS DAS TURMAS (114 FORMANDOS)
+        // =============================================================
+        const CLASSES_DATA = {
+            tec: [
+                {
+                    id: '3IM01-EMI-GTU',
+                    code: '3ªIM01-EMI-GTU',
+                    title: 'Técnico em Guia de Turismo',
+                    subtitle: 'Ensino Médio Integrado • Integral (Manhã)',
+                    hasPresence: false,
+                    students: [
+                        'AMANDA FERREIRA MARTINS BITENCOURT',
+                        'ANA FLAVIA OLIVEIRA FERREIRA',
+                        'ANA LUIZA LUCINDO MARTINS',
+                        'HUGO DE ASSIS PEREIRA',
+                        'JULIA TEIXEIRA DA SILVA',
+                        'LAILA MELLO ARAUJO MAINARDI MOTTA',
+                        'LARA MAGANHA MONTEIRO',
+                        'LAVINIA BRAGANCA DA SILVA',
+                        'LIVIA LOURENCO DE ANDRADE CAMPOS',
+                        'LUCAS GABRIEL DE OLIVEIRA ARTIGAS',
+                        'MARIA THEREZA DE MEDEIROS RAMOS',
+                        'RAFAEL DE JESUS DAVID',
+                        'REBECA MACHADO LUPARELLI MACEDO'
+                    ]
+                },
+                {
+                    id: '3IM01-EMI-MAM',
+                    code: '3ªIM01-EMI-MAM',
+                    title: 'Técnico em Meio Ambiente',
+                    subtitle: 'Ensino Médio Integrado • Integral (Manhã)',
+                    hasPresence: false,
+                    students: [
+                        'ADRYO DA SILVA GALVAO',
+                        'ALEX CONSTANTINO IDELBRANDO VICENTE',
+                        'ANNA JULIA MARTINS WENCIONECK',
+                        'CAIO MORCELLI DE OLIVEIRA LOPES',
+                        'CARLOS SAMUEL GOMES ALMEIDA',
+                        'EDUARDA DA SILVA TEIXEIRA',
+                        'KAYNAN CARVALHO DO ROSARIO',
+                        'KEMILY SOUZA',
+                        'KEZIA BATISTA SILVA',
+                        'LARA MACHADO DE SANTANA',
+                        'MARIA CLARA SILVA MONTEIRO',
+                        'MARYAH CARVALHO CASTILHO',
+                        'TAYLA CRISTINA MEDEIROS BENTO'
+                    ]
+                }
+            ],
+            reg: [
+                {
+                    id: '3IM01-EM-ENE',
+                    code: '3ªIM01-EM-ENE',
+                    title: '3ª Série ENERGIAS Matutino',
+                    subtitle: 'Ensino Médio • Integral (Manhã)',
+                    hasPresence: false,
+                    students: [
+                        'ALINE SARDENBERG FERREIRA DA SILVA',
+                        'ALTAMIR SOUZA DE ASSIS',
+                        'ANA LUISA THOMAZ RIGONI',
+                        'ANNA CLARA MACEDO CASTRO DA SILVA',
+                        'ANNALU ARAUJO OLIVEIRA',
+                        'BRENO MONTEIRO BLUNCK',
+                        'BRUNA ALVES DA SILVA',
+                        'CAMILLY VICTORIA ROSA INACIO VICENTE',
+                        'CAUAN MARCELINO DE SOUZA',
+                        'EMILLY FERREIRA JANDRE',
+                        'GABRIEL PELICIONI MEDEIROS',
+                        'GABRIELA MILHEIROS DE ALMEIDA',
+                        'GABRYELA ROSA INACIO CUSTODIO GUALBERTO',
+                        'GISELLI MORAES CORDEIRO',
+                        'GISELLY DOS SANTOS DE SOUZA',
+                        'GUILHERME MENDONCA GATTI',
+                        'IHONARA JULIAO DE OLIVEIRA VICENTE',
+                        'ISABELLA ROCHA CABRAL',
+                        'JESSIKA RAMOS RAIMUNDO',
+                        'JOAO RENATO GAIZ MENDONCA SOUZA',
+                        'JOAO VICTOR LUCIANO CARVALHO',
+                        'KARINA ESTEVES DE SOUZA',
+                        'KELVIN ANDREWS COELHO FERREIRA',
+                        'LARISSA ZAMPIRES SILVA',
+                        'LAURA BINOTT NARDUCI',
+                        'LIVIA CACEMIRO DE SOUZA',
+                        'MANUELLA XAVIER SARDEMBERG',
+                        'MARIA GABRIELLE DE PAULA MEDEIROS',
+                        'MARIA LUIZA LOPES DOS SANTOS',
+                        'MARIA VITORIA DA SILVA MARCELINO',
+                        'MAYCON ROSA FARIA JUNIOR',
+                        'MIGUEL GUALANDE CLEVELARES',
+                        'NICOLE MAGANHA BRASIL',
+                        'NICOLLY CASTRO CORREIA',
+                        'PEDRO SOARES DA SILVA ESPANO',
+                        'TAIS NASCIMENTO GONCALVES',
+                        'THALITA VITORIA DOS SANTOS MATTOS',
+                        'WILLIAN DA SILVA FARIA',
+                        'YASMIN SILVA NOGUEIRA DE FREITAS'
+                    ]
+                },
+                {
+                    id: '3V01-EM-ENE',
+                    code: '3ªV01-EM-ENE',
+                    title: '3ª Série ENERGIAS Vespertino',
+                    subtitle: 'Ensino Médio • Vespertino',
+                    hasPresence: false,
+                    students: [
+                        'ALISOM NUNES PEIXOTO GUSSANI PERMINIO',
+                        'ANA CAROLINA SILVA ALMEIDA DE SOUZA',
+                        'ANA GABRIELY DA SILVA FERREIRA',
+                        'ANNA CLARA ESQUERDA GOULARTI DA SILVA',
+                        'EMANUEL CESAR ANASTACIO DA SILVA',
+                        'FERNANDA DE OLIVEIRA MEIRELES',
+                        'FLAVIA ALMEIDA COSTA',
+                        'GIOVANNA DE SOUZA MARTINS',
+                        'HELENA SILVESTRE BUENO DE ABREU FESTA',
+                        'JOAO HENRIQUE BARBOSA FARIA',
+                        'JOAO MARQUES TEIXEIRA',
+                        'JOAO MORGADO KRAUSS',
+                        'KAMILLY VICTORIA SOARES NARDUCCI VIANA',
+                        'KAYO FRANZONI DE OLIVEIRA',
+                        'LANA FLORIANO SOUZA',
+                        'LAURA BERCACOLA DE ABREU NANTET GOMES',
+                        'LEONARDO MOURA DA SILVA JOVENCO',
+                        'LUCAS RAYMUNDO FABRONE PALMEIRAS',
+                        'MARCOS VINICIUS PIRES BARBOSA',
+                        'MARIA VITORIA SILVA GUALANDI',
+                        'MARIANA ALVES MARTINS',
+                        'MIKEIAS ANDRADE DE ALMEIDA',
+                        'NIKOLLAS FERNANDES OLIVEIRA',
+                        'OTAVIO MEDEIROS INACIO',
+                        'PAULO RICARDO RIBEIRO GONCALVES',
+                        'PEDRO EMANUEL ALMEIDA FARIA',
+                        'PEDRO HYGOR VITOR FERREIRA',
+                        'TAMMILY SILVA DE SOUZA',
+                        'TARCISIO CORREIA DE OLIVEIRA',
+                        'THIAGO SILVA GUALANDE',
+                        'VITOR MENDES ESTEVAM WERNECK'
+                    ]
+                }
+            ],
+            eja: [
+                {
+                    id: '3N01-EJA-EP-AAD',
+                    code: '3ªN01-EJA-EP-AAD',
+                    title: 'EJA – Assistente Administrativo',
+                    subtitle: 'EJA • 3ª Etapa • Noturno (Sem tutoria • Sinalize "Presente" na chegada e "Chamado" ao entregar)',
+                    hasPresence: true,
+                    students: [
+                        'AGATHA LUCIANO BORGES',
+                        'ANA MARIA RODRIGUES MENDONCA FERREIRA',
+                        'CARLOS ROBERTO CARDOSO BUCKER',
+                        'GABRIELLY DE CARVALHO BORGES MATIELI',
+                        'HYURI VASCOUTO DA SILVA',
+                        'IVANA CORREIA VARGAS',
+                        'JOAO GUILHERME VIDAL DUTRA EDSON',
+                        'JOAO PEDRO VIANA DE SOUZA',
+                        'JULIANA GOMES FIGUEIRA',
+                        'KATIA SANTOS DE SOUZA DE OLIVEIRA',
+                        'KAYO SOUZA DA SILVA',
+                        'KRISTYAN FERREIRA MAURI',
+                        'LARA BARRETO LOURENCO',
+                        'MARCELO VICTOR REGINI SILVA',
+                        'MARCOS JUNYOR VIEIRA GREGORIO',
+                        'PEDRO GABRIEL DE MORAES PONTICELLI',
+                        'RICHARD JUSTILIANO MACHADO',
+                        'WESLEY SILVA DA COSTA'
+                    ]
+                }
+            ]
+        };
+
+        // =============================================================
+        // ESTADO PERSISTENTE (localStorage + Firebase Firestore)
+        // =============================================================
+        const STORAGE_KEY = 'formatura_dirceu_cardoso_2026_v4';
+        const DEFAULT_SPEECHES = {};
+
+        let appState = {
+            activeTab: 'tecnico',
+            focusMode: false,
+            editMode: false,
+            steps: {},
+            called: {},
+            present: {},
+            filters: {},
+            searches: {},
+            fields: {
+                padrinho_coord_gtu: 'CLAUDIO JOSÉ MACEDO FURTADO',
+                orador_gtu: 'LARA MAGANHA MONTEIRO',
+                juramento_gtu: 'LAILA MELLO ARAUJO MAINARDI MOTTA',
+                padrinho_mam: 'RENAN CARRARI DOS SANTOS',
+                coord_mam: 'ROBERTO ANTÔNIO DA COSTA JERÔNIMO JÚNIOR',
+                orador_mam: 'KEZIA BATISTA SILVA',
+                juramento_mam: 'KEZIA BATISTA SILVA',
+                padrinho_ene_mat: 'ALCINEILY PAULO MONTEIRO',
+                orador_ene_mat: 'KARINA ESTEVES DE SOUZA',
+                padrinho_ene_vesp: 'RITA DE CÁSSIA CAMPOS MARTINS DOS SANTOS',
+                orador_ene_vesp: 'NIKOLLAS FERNANDES OLIVEIRA',
+                madrinha_pipat_eja: 'MÁRCIA DE ALMEIDA VENCIONECK',
+                orador_eja: ''
+            },
+            customSpeeches: {}
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('formatura_dirceu_cardoso_2026_v3');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    const loadedFields = { ...appState.fields, ...(parsed.fields || {}) };
+                    if (!loadedFields.madrinha_pipat_eja) {
+                        loadedFields.madrinha_pipat_eja = 'MÁRCIA DE ALMEIDA VENCIONECK';
+                    }
+                    appState = {
+                        ...appState,
+                        ...parsed,
+                        fields: loadedFields,
+                        customSpeeches: parsed.customSpeeches || {}
+                    };
+                }
+            } catch (e) {
+                console.warn('Erro ao carregar estado local:', e);
+            }
+        }
+
+        function saveState(immediateCloud = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Erro ao salvar estado local:', e);
+            }
+
+            if (isApplyingRemote) return;
+
+            setFbBadge('saving', 'Salvando...');
+            clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = setTimeout(() => {
+                pushStateToFirebase();
+            }, immediateCloud ? 50 : 600);
+        }
+
+        async function pushStateToFirebase() {
+            try {
+                const payload = {
+                    steps: appState.steps || {},
+                    called: appState.called || {},
+                    present: appState.present || {},
+                    fields: appState.fields || {},
+                    customSpeeches: appState.customSpeeches || {},
+                    updatedAt: serverTimestamp()
+                };
+                await setDoc(ROTEIRO_DOC_REF, payload, { merge: true });
+                setFbBadge('ok', 'Firebase Salvo');
+            } catch (err) {
+                console.error('Erro ao salvar no Firebase:', err);
+                setFbBadge('error', 'Erro Firebase');
+            }
+        }
+
+        function initFirebaseRealtimeSync() {
+            setFbBadge('ok', 'Conectado');
+            onSnapshot(ROTEIRO_DOC_REF, (snap) => {
+                if (!snap.exists()) {
+                    setFbBadge('ok', 'Firebase Pronto');
+                    pushStateToFirebase();
+                    return;
+                }
+
+                const data = snap.data();
+                isApplyingRemote = true;
+                try {
+                    appState.steps = data.steps || {};
+                    appState.called = data.called || {};
+                    appState.present = data.present || {};
+                    const defaultsMap = {
+                        padrinho_coord_gtu: 'CLAUDIO JOSÉ MACEDO FURTADO',
+                        orador_gtu: 'LARA MAGANHA MONTEIRO',
+                        juramento_gtu: 'LAILA MELLO ARAUJO MAINARDI MOTTA',
+                        padrinho_mam: 'RENAN CARRARI DOS SANTOS',
+                        coord_mam: 'ROBERTO ANTÔNIO DA COSTA JERÔNIMO JÚNIOR',
+                        orador_mam: 'KEZIA BATISTA SILVA',
+                        juramento_mam: 'KEZIA BATISTA SILVA',
+                        padrinho_ene_mat: 'ALCINEILY PAULO MONTEIRO',
+                        orador_ene_mat: 'KARINA ESTEVES DE SOUZA',
+                        padrinho_ene_vesp: 'RITA DE CÁSSIA CAMPOS MARTINS DOS SANTOS',
+                        orador_ene_vesp: 'NIKOLLAS FERNANDES OLIVEIRA',
+                        madrinha_pipat_eja: 'MÁRCIA DE ALMEIDA VENCIONECK',
+                        orador_eja: ''
+                    };
+                    const mergedFields = { ...defaultsMap, ...(data.fields || {}) };
+                    for (const k of Object.keys(defaultsMap)) {
+                        if (!mergedFields[k] && defaultsMap[k]) {
+                            mergedFields[k] = defaultsMap[k];
+                        }
+                    }
+                    appState.fields = mergedFields;
+                    appState.customSpeeches = data.customSpeeches || {};
+
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+                    // Reaplica textos personalizados se houver
+                    document.querySelectorAll('.editable-speech').forEach(el => {
+                        const id = el.getAttribute('data-speech-id');
+                        if (appState.customSpeeches[id] && document.activeElement !== el) {
+                            el.innerHTML = appState.customSpeeches[id];
+                        } else if (!appState.customSpeeches[id] && DEFAULT_SPEECHES[id] && document.activeElement !== el) {
+                            el.innerHTML = DEFAULT_SPEECHES[id];
+                        }
+                    });
+
+                    applySavedSteps();
+                    renderDynamicFields();
+                    renderAllRosters();
+                    setFbBadge('ok', 'Sincronizado');
+                } finally {
+                    isApplyingRemote = false;
+                }
+            }, (err) => {
+                console.error('Erro no listener do Firebase:', err);
+                setFbBadge('error', 'Offline / Erro');
+                showDiagMessage('ERRO TEMPO REAL FIRESTORE\nCódigo: ' + (err && err.code ? err.code : 'sem_codigo') + '\nMensagem: ' + (err && err.message ? err.message : String(err)), 'error');
+            });
+        }
+
+        window.closeDiagPanel = function() {
+            const panel = document.getElementById('diagPanel');
+            if (panel) panel.classList.add('hidden');
+        };
+
+        function showDiagMessage(msg, type = 'info') {
+            const panel = document.getElementById('diagPanel');
+            const box = document.getElementById('diagBox');
+            const text = document.getElementById('diagText');
+            if (!panel || !box || !text) return;
+
+            panel.classList.remove('hidden');
+            text.textContent = msg;
+
+            if (type === 'ok') {
+                box.className = 'rounded-xl border px-4 py-3 text-xs md:text-sm font-mono break-all flex items-start justify-between gap-3 bg-emerald-950 text-emerald-100 border-emerald-700 shadow-sm';
+            } else if (type === 'error') {
+                box.className = 'rounded-xl border px-4 py-3 text-xs md:text-sm font-mono break-all flex items-start justify-between gap-3 bg-rose-950 text-rose-100 border-rose-700 shadow-sm';
+            } else {
+                box.className = 'rounded-xl border px-4 py-3 text-xs md:text-sm font-mono break-all flex items-start justify-between gap-3 bg-slate-900 text-slate-100 border-slate-700 shadow-sm';
+            }
+        }
+
+        window.testFirebaseConnection = async function() {
+            const btn = document.getElementById('btnTestFirebase');
+            if (btn) btn.disabled = true;
+            setFbBadge('saving', 'Testando...');
+            showDiagMessage('Testando leitura e gravação no Firestore (pda-portal-2026)...', 'info');
+
+            const withTimeout = (promise, ms = 6000) => Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Tempo esgotado (' + ms + 'ms) sem resposta do Firestore. Verifique bloqueador de anúncios/rede ou regras.')), ms))
+            ]);
+
+            try {
+                const testRef = doc(db, "configuracoes_cooperativismo", "teste_conexao_formatura_2026");
+                const stamp = new Date().toISOString();
+                await withTimeout(setDoc(testRef, {
+                    status: "OK",
+                    projeto: "pda-portal-2026",
+                    testedAt: stamp
+                }, { merge: true }), 6000);
+
+                const checkSnap = await withTimeout(getDoc(testRef), 6000);
+                if (checkSnap.exists()) {
+                    const docData = checkSnap.data();
+                    setFbBadge('ok', 'Teste OK');
+                    const detail = 'SUCESSO FIREBASE\nProjeto: pda-portal-2026\nColeção: configuracoes_cooperativismo/teste_conexao_formatura_2026\nHora do teste: ' + stamp + '\nLido do banco: ' + JSON.stringify(docData);
+                    showDiagMessage(detail, 'ok');
+                    showSaveToast('Conexão com Firebase OK!');
+                } else {
+                    throw new Error('Documento de teste não encontrado após gravação.');
+                }
+            } catch (err) {
+                console.error('Falha no teste do Firebase:', err);
+                setFbBadge('error', 'Falha no Teste');
+                const errDetail = 'FALHA NO TESTE FIREBASE\nCódigo: ' + (err && err.code ? err.code : 'sem_codigo') + '\nMensagem: ' + (err && err.message ? err.message : String(err));
+                showDiagMessage(errDetail, 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        };
+
+        function showSaveToast(message = 'Alterações salvas localmente e no Firebase!') {
+            const toast = document.getElementById('saveToast');
+            const toastText = document.getElementById('saveToastText');
+            if (!toast) return;
+            if (toastText) toastText.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3000);
+        }
+
+        // =============================================================
+        // SINCRONIZAÇÃO AUTOMÁTICA DE NOMES NO ROTEIRO
+        // =============================================================
+        window.updateField = function(fieldName, value) {
+            appState.fields[fieldName] = value;
+            saveState(false);
+            renderDynamicFields();
+        };
+
+        function renderDynamicFields() {
+            document.querySelectorAll('.dyn-field').forEach(el => {
+                const key = el.getAttribute('data-field');
+                const placeholder = el.getAttribute('data-placeholder') || '';
+                const val = (appState.fields[key] || '').trim();
+
+                if (val) {
+                    el.textContent = val;
+                    el.classList.remove('empty');
+                } else {
+                    el.textContent = `[${placeholder}]`;
+                    el.classList.add('empty');
+                }
+            });
+
+            document.querySelectorAll('[data-bind]').forEach(input => {
+                const key = input.getAttribute('data-bind');
+                if (document.activeElement !== input) {
+                    input.value = appState.fields[key] || '';
+                }
+            });
+        }
+
+        // =============================================================
+        // MODO DE EDIÇÃO E SALVAMENTO DO ROTEIRO
+        // =============================================================
+        window.toggleEditMode = function() {
+            appState.editMode = !appState.editMode;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            applyEditModeUI();
+        };
+
+        window.saveAndExitEditMode = async function() {
+            document.querySelectorAll('[data-bind]').forEach(input => {
+                const key = input.getAttribute('data-bind');
+                appState.fields[key] = input.value;
+            });
+            document.querySelectorAll('.editable-speech').forEach(el => {
+                const id = el.getAttribute('data-speech-id');
+                appState.customSpeeches[id] = el.innerHTML;
+            });
+
+            appState.editMode = false;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            applyEditModeUI();
+            await pushStateToFirebase();
+            showSaveToast('Alterações salvas automaticamente no Firebase!');
+        };
+
+        function applyEditModeUI() {
+            const drawer = document.getElementById('editDrawer');
+            const btn = document.getElementById('btnEditMode');
+            const label = document.getElementById('btnEditLabel');
+            const speeches = document.querySelectorAll('.editable-speech');
+
+            if (appState.editMode) {
+                document.body.classList.add('edit-mode');
+                drawer.classList.remove('hidden');
+                btn.classList.remove('bg-indigo-50', 'text-indigo-800', 'border-indigo-300');
+                btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+                label.textContent = 'Editando Roteiro';
+                speeches.forEach(el => el.setAttribute('contenteditable', 'true'));
+            } else {
+                document.body.classList.remove('edit-mode');
+                drawer.classList.add('hidden');
+                btn.classList.add('bg-indigo-50', 'text-indigo-800', 'border-indigo-300');
+                btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+                label.textContent = 'Habilitar Edição';
+                speeches.forEach(el => el.removeAttribute('contenteditable'));
+            }
+            updateEditDrawerVisibility();
+            renderDynamicFields();
+        }
+
+        function updateEditDrawerVisibility() {
+            const tecBox = document.getElementById('editFieldsTecnico');
+            const regBox = document.getElementById('editFieldsRegular');
+            if (!tecBox || !regBox) return;
+
+            if (appState.activeTab === 'tecnico') {
+                tecBox.classList.remove('hidden');
+                regBox.classList.add('hidden');
+            } else {
+                regBox.classList.remove('hidden');
+                tecBox.classList.add('hidden');
+            }
+        }
+
+        function initEditableSpeeches() {
+            document.querySelectorAll('.editable-speech').forEach(el => {
+                const id = el.getAttribute('data-speech-id');
+                DEFAULT_SPEECHES[id] = el.innerHTML;
+
+                if (appState.customSpeeches[id]) {
+                    el.innerHTML = appState.customSpeeches[id];
+                }
+
+                el.addEventListener('input', () => {
+                    appState.customSpeeches[id] = el.innerHTML;
+                    saveState(false);
+                });
+            });
+        }
+
+        window.resetCustomTexts = function() {
+            if (!confirm('Deseja restaurar os textos originais das falas? Os nomes preenchidos nos campos serão mantidos.')) return;
+            appState.customSpeeches = {};
+            document.querySelectorAll('.editable-speech').forEach(el => {
+                const id = el.getAttribute('data-speech-id');
+                if (DEFAULT_SPEECHES[id]) {
+                    el.innerHTML = DEFAULT_SPEECHES[id];
+                }
+            });
+            saveState(true);
+            renderDynamicFields();
+            showSaveToast('Textos originais restaurados e sincronizados!');
+        };
+
+        // =============================================================
+        // NAVEGAÇÃO E CONTROLES GERAIS
+        // =============================================================
+        window.switchTab = function(tab) {
+            appState.activeTab = tab;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+            const panelTec = document.getElementById('panelTecnico');
+            const panelReg = document.getElementById('panelRegular');
+            const btnTec = document.getElementById('tabBtnTecnico');
+            const btnReg = document.getElementById('tabBtnRegular');
+
+            if (tab === 'tecnico') {
+                panelTec.classList.remove('hidden');
+                panelReg.classList.add('hidden');
+                btnTec.className = 'py-2.5 px-3 rounded-lg text-sm md:text-base font-semibold transition flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm';
+                btnReg.className = 'py-2.5 px-3 rounded-lg text-sm md:text-base font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+            } else {
+                panelReg.classList.remove('hidden');
+                panelTec.classList.add('hidden');
+                btnReg.className = 'py-2.5 px-3 rounded-lg text-sm md:text-base font-semibold transition flex items-center justify-center gap-2 bg-white text-slate-900 shadow-sm';
+                btnTec.className = 'py-2.5 px-3 rounded-lg text-sm md:text-base font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+            }
+            updateEditDrawerVisibility();
+        };
+
+        window.toggleFocusMode = function() {
+            appState.focusMode = !appState.focusMode;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            applyFocusModeUI();
+        };
+
+        function applyFocusModeUI() {
+            const btn = document.getElementById('btnFocusMode');
+            const dot = document.getElementById('focusDot');
+            if (appState.focusMode) {
+                document.body.classList.add('focus-mode');
+                btn.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+                dot.classList.remove('bg-slate-300');
+                dot.classList.add('bg-emerald-500');
+            } else {
+                document.body.classList.remove('focus-mode');
+                btn.classList.remove('bg-emerald-50', 'border-emerald-300', 'text-emerald-800');
+                dot.classList.remove('bg-emerald-500');
+                dot.classList.add('bg-slate-300');
+            }
+        }
+
+        window.toggleFullscreen = function() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+        };
+
+        window.toggleStep = function(stepId, isChecked) {
+            appState.steps[stepId] = isChecked;
+            saveState(true);
+            const card = document.querySelector(`[data-step="${stepId}"]`);
+            if (card) {
+                card.classList.toggle('completed', isChecked);
+            }
+        };
+
+        function applySavedSteps() {
+            document.querySelectorAll('[data-step]').forEach(card => {
+                const stepId = card.getAttribute('data-step');
+                const checked = !!appState.steps[stepId];
+                const cb = card.querySelector('.step-checkbox');
+                if (cb) cb.checked = checked;
+                card.classList.toggle('completed', checked);
+            });
+        }
+
+        window.resetAllState = function() {
+            if (!confirm('Deseja limpar apenas as marcações de etapas concluídas, presenças e alunos chamados? (Os nomes dos padrinhos e coordenadores serão mantidos.)')) return;
+            appState.steps = {};
+            appState.called = {};
+            appState.present = {};
+            saveState(true);
+            applySavedSteps();
+            renderAllRosters();
+            showSaveToast('Marcações limpas e atualizadas no Firebase!');
+        };
+
+        // =============================================================
+        // RENDERIZAÇÃO DAS LISTAS DE ALUNOS
+        // =============================================================
+        function renderAllRosters() {
+            renderRosterGroup('roster-container-tec-1', [CLASSES_DATA.tec[0]]);
+            renderRosterGroup('roster-container-tec-2', [CLASSES_DATA.tec[1]]);
+            renderRosterGroup('roster-container-reg-1', [CLASSES_DATA.reg[0]]);
+            renderRosterGroup('roster-container-reg-2', [CLASSES_DATA.reg[1]]);
+            renderRosterGroup('roster-container-eja', CLASSES_DATA.eja);
+        }
+
+        function renderRosterGroup(containerId, classList) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            container.innerHTML = classList.map(cls => buildClassCardHTML(cls)).join('');
+        }
+
+        function buildClassCardHTML(cls) {
+            const total = cls.students.length;
+            let calledCount = 0;
+            let presentCount = 0;
+
+            cls.students.forEach((_, idx) => {
+                const key = `${cls.id}:${idx}`;
+                if (appState.called[key]) calledCount++;
+                if (appState.present[key]) presentCount++;
+            });
+
+            const currentFilter = appState.filters[cls.id] || 'all';
+            const currentSearch = (appState.searches[cls.id] || '').trim();
+            const normalizedSearch = normalizeText(currentSearch);
+
+            const filteredStudents = cls.students
+                .map((name, idx) => ({ name, idx }))
+                .filter(item => {
+                    const key = `${cls.id}:${item.idx}`;
+                    const isCalled = !!appState.called[key];
+                    const isPresent = !!appState.present[key];
+
+                    if (normalizedSearch && !normalizeText(item.name).includes(normalizedSearch)) {
+                        return false;
+                    }
+                    if (currentFilter === 'pending' && isCalled) return false;
+                    if (currentFilter === 'called' && !isCalled) return false;
+                    if (currentFilter === 'present' && !isPresent) return false;
+                    return true;
+                });
+
+            const rowsHTML = filteredStudents.length > 0
+                ? filteredStudents.map(item => {
+                    const key = `${cls.id}:${item.idx}`;
+                    const isCalled = !!appState.called[key];
+                    const isPresent = !!appState.present[key];
+                    const numStr = String(item.idx + 1).padStart(2, '0');
+
+                    let rowStateClass = 'bg-white border-slate-200 hover:border-slate-300';
+                    if (isCalled) {
+                        rowStateClass = 'called';
+                    } else if (cls.hasPresence && isPresent) {
+                        rowStateClass = 'present-only';
+                    }
+
+                    const presenceControl = cls.hasPresence ? `
+                        <button type="button"
+                            onclick="event.stopPropagation(); togglePresent('${cls.id}', ${item.idx})"
+                            class="no-print px-2.5 py-1.5 rounded-lg text-xs font-medium border transition flex items-center gap-1.5 shrink-0 ${
+                                isPresent
+                                    ? 'bg-sky-50 border-sky-300 text-sky-800'
+                                    : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
+                            }"
+                            title="Sinalizar presença do aluno da EJA">
+                            <span class="w-2 h-2 rounded-full ${isPresent ? 'bg-sky-500' : 'bg-slate-300'}"></span>
+                            <span>${isPresent ? 'Presente' : 'Presença'}</span>
+                        </button>
+                    ` : '';
+
+                    return `
+                        <div onclick="toggleCalled('${cls.id}', ${item.idx})"
+                             class="student-row ${rowStateClass} border rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer select-none">
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                <span class="text-xs font-bold w-6 text-right shrink-0 ${isCalled ? 'text-emerald-700' : 'text-slate-400'}">${numStr}.</span>
+                                <span class="student-name text-sm md:text-base text-slate-800 truncate">${item.name}</span>
+                            </div>
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                ${presenceControl}
+                                <label onclick="event.stopPropagation()" class="inline-flex items-center gap-2 cursor-pointer px-2 py-1 rounded-lg ${isCalled ? 'bg-emerald-100/80 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                                    <input type="checkbox"
+                                           ${isCalled ? 'checked' : ''}
+                                           onchange="toggleCalled('${cls.id}', ${item.idx}, this.checked)"
+                                           class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                                    <span class="text-xs font-semibold">${isCalled ? 'Chamado' : 'Chamar'}</span>
+                                </label>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : `<div class="text-center py-6 text-sm text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">Nenhum aluno encontrado neste filtro.</div>`;
+
+            const filterButtons = [
+                { id: 'all', label: 'Todos' },
+                ...(cls.hasPresence ? [{ id: 'present', label: `Presentes (${presentCount})` }] : []),
+                { id: 'pending', label: `Faltam (${total - calledCount})` },
+                { id: 'called', label: `Chamados (${calledCount})` }
+            ].map(f => `
+                <button type="button"
+                    onclick="setClassFilter('${cls.id}', '${f.id}')"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+                        currentFilter === f.id
+                            ? 'bg-slate-800 text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }">
+                    ${f.label}
+                </button>
+            `).join('');
+
+            return `
+                <div class="bg-slate-50/70 border border-slate-200 rounded-2xl p-4 md:p-5">
+                    <!-- Cabeçalho da Turma -->
+                    <div class="flex flex-wrap items-start justify-between gap-3 pb-3 mb-3 border-b border-slate-200">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-200 text-slate-700">${cls.code}</span>
+                                <h4 class="text-base md:text-lg font-bold text-slate-900">${cls.title}</h4>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">${cls.subtitle}</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            ${cls.hasPresence ? `
+                                <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800">
+                                    Presentes: <strong>${presentCount}</strong>/${total}
+                                </span>
+                            ` : ''}
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">
+                                Chamados: <strong>${calledCount}</strong>/${total}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Busca e Filtros -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 mb-3 no-print">
+                        <div class="relative flex-1">
+                            <input type="text"
+                                value="${escapeAttr(currentSearch)}"
+                                oninput="setClassSearch('${cls.id}', this.value)"
+                                placeholder="Buscar aluno na turma..."
+                                class="w-full pl-9 pr-8 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-slate-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+                            </svg>
+                            ${currentSearch ? `
+                                <button type="button" onclick="setClassSearch('${cls.id}', '')" class="absolute right-2.5 top-2 text-slate-400 hover:text-slate-700 text-sm font-bold">✕</button>
+                            ` : ''}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            ${filterButtons}
+                        </div>
+                    </div>
+
+                    <!-- Lista de Alunos -->
+                    <div class="student-list-container space-y-2">
+                        ${rowsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        window.toggleCalled = function(classId, studentIdx, explicitValue) {
+            const key = `${classId}:${studentIdx}`;
+            const nextVal = typeof explicitValue === 'boolean' ? explicitValue : !appState.called[key];
+            if (nextVal) {
+                appState.called[key] = true;
+            } else {
+                delete appState.called[key];
+            }
+            saveState(true);
+            renderAllRosters();
+        };
+
+        window.togglePresent = function(classId, studentIdx) {
+            const key = `${classId}:${studentIdx}`;
+            if (appState.present[key]) {
+                delete appState.present[key];
+            } else {
+                appState.present[key] = true;
+            }
+            saveState(true);
+            renderAllRosters();
+        };
+
+        window.setClassFilter = function(classId, filterId) {
+            appState.filters[classId] = filterId;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            renderAllRosters();
+        };
+
+        window.setClassSearch = function(classId, value) {
+            appState.searches[classId] = value;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            renderAllRosters();
+        };
+
+        function normalizeText(str) {
+            return (str || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+        }
+
+        function escapeAttr(str) {
+            return (str || '').replace(/"/g, '&quot;');
+        }
+
+        // Inicialização
+        loadState();
+        initEditableSpeeches();
+        switchTab(appState.activeTab);
+        applyFocusModeUI();
+        applyEditModeUI();
+        applySavedSteps();
+        renderDynamicFields();
+        renderAllRosters();
+
+        window.addEventListener('error', (ev) => {
+            if (ev && ev.message && ev.message.toLowerCase().includes('firebase')) {
+                setFbBadge('error', 'Erro Script');
+            }
+        });
+
+        try {
+            initFirebaseRealtimeSync();
+            setTimeout(() => {
+                const lbl = document.getElementById('fbStatusLabel');
+                if (lbl && lbl.textContent === 'Conectando...') {
+                    setFbBadge('ok', 'Local Ativo');
+                }
+            }, 3500);
+        } catch (e) {
+            console.error('Falha ao iniciar Firebase:', e);
+            setFbBadge('error', 'Erro Inicialização');
+        }
+    </script>
 </body>
 </html>
